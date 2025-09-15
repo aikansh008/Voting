@@ -1,0 +1,78 @@
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  // One-to-Many: A User can create many Polls
+  polls Poll[]
+
+  // Many-to-Many: A User can vote on many PollOptions through Vote
+  votes Vote[]
+
+  @@map("users")
+}
+
+model Poll {
+  id          String   @id @default(cuid())
+  question    String
+  isPublished Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Foreign key to User (creator)
+  creatorId String
+  // One-to-Many: Each Poll has only one creator (User)
+  creator   User   @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+
+  // One-to-Many: A Poll can have multiple PollOptions
+  pollOptions PollOption[]
+
+  @@map("polls")
+}
+
+model PollOption {
+  id   String @id @default(cuid())
+  text String
+
+  // Foreign key to Poll
+  pollId String
+  // One-to-Many: Each PollOption belongs to only one Poll
+  poll   Poll   @relation(fields: [pollId], references: [id], onDelete: Cascade)
+
+  // Many-to-Many: A PollOption can be voted on by many Users through Vote
+  votes Vote[]
+
+  @@map("poll_options")
+}
+
+model Vote {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+
+  // Foreign key to User
+  userId String
+  // Many-to-Many: Vote connects User and PollOption
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Foreign key to PollOption
+  pollOptionId String
+  // Many-to-Many: Vote connects User and PollOption
+  pollOption   PollOption @relation(fields: [pollOptionId], references: [id], onDelete: Cascade)
+
+  // Ensure one user can only vote once per poll option
+  @@unique([userId, pollOptionId])
+  @@map("votes")
+}
