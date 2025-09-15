@@ -85,7 +85,7 @@ docker exec -it postgres-polling psql -U polling_user -d polling_db
 
 ### 1. **Clone the repository**
 ```bash
-git clone https://github.com/your-username/real-time-polling-backend.git
+git clone https://github.com/aikansh008/Voting
 cd real-time-polling-backend
 ```
 
